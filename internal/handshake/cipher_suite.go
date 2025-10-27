@@ -6,8 +6,6 @@ import (
 	"crypto/cipher"
 	"crypto/tls"
 	"fmt"
-
-	"golang.org/x/crypto/chacha20poly1305"
 )
 
 // These cipher suite implementations are copied from the standard library crypto/tls package.
@@ -27,8 +25,6 @@ func getCipherSuite(id uint16) *cipherSuite {
 	switch id {
 	case tls.TLS_AES_128_GCM_SHA256:
 		return &cipherSuite{ID: tls.TLS_AES_128_GCM_SHA256, Hash: crypto.SHA256, KeyLen: 16, AEAD: aeadAESGCMTLS13}
-	case tls.TLS_CHACHA20_POLY1305_SHA256:
-		return &cipherSuite{ID: tls.TLS_CHACHA20_POLY1305_SHA256, Hash: crypto.SHA256, KeyLen: 32, AEAD: aeadChaCha20Poly1305}
 	case tls.TLS_AES_256_GCM_SHA384:
 		return &cipherSuite{ID: tls.TLS_AES_256_GCM_SHA384, Hash: crypto.SHA384, KeyLen: 32, AEAD: aeadAESGCMTLS13}
 	default:
@@ -45,20 +41,6 @@ func aeadAESGCMTLS13(key, nonceMask []byte) *xorNonceAEAD {
 		panic(err)
 	}
 	aead, err := cipher.NewGCM(aes)
-	if err != nil {
-		panic(err)
-	}
-
-	ret := &xorNonceAEAD{aead: aead}
-	copy(ret.nonceMask[:], nonceMask)
-	return ret
-}
-
-func aeadChaCha20Poly1305(key, nonceMask []byte) *xorNonceAEAD {
-	if len(nonceMask) != aeadNonceLength {
-		panic("tls: internal error: wrong nonce length")
-	}
-	aead, err := chacha20poly1305.New(key)
 	if err != nil {
 		panic(err)
 	}

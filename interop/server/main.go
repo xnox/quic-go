@@ -10,7 +10,6 @@ import (
 
 	"github.com/quic-go/quic-go"
 	"github.com/quic-go/quic-go/http3"
-	"github.com/quic-go/quic-go/internal/qtls"
 	"github.com/quic-go/quic-go/interop/http09"
 	"github.com/quic-go/quic-go/interop/utils"
 )
@@ -53,10 +52,6 @@ func main() {
 	switch testcase {
 	case "versionnegotiation", "handshake", "retry", "transfer", "resumption", "multiconnect", "zerortt":
 		err = runHTTP09Server(tlsConf, quicConf, testcase == "retry")
-	case "chacha20":
-		reset := qtls.SetCipherSuite(tls.TLS_CHACHA20_POLY1305_SHA256)
-		defer reset()
-		err = runHTTP09Server(tlsConf, quicConf, false)
 	case "http3":
 		tlsConf.NextProtos = []string{http3.NextProtoH3}
 		err = runHTTP3Server(tlsConf, quicConf)

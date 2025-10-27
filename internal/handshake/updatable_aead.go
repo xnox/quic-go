@@ -168,8 +168,6 @@ func (a *updatableAEAD) setAEADParameters(aead cipher.AEAD, suite *cipherSuite) 
 	switch suite.ID {
 	case tls.TLS_AES_128_GCM_SHA256, tls.TLS_AES_256_GCM_SHA384:
 		a.invalidPacketLimit = protocol.InvalidPacketLimitAES
-	case tls.TLS_CHACHA20_POLY1305_SHA256:
-		a.invalidPacketLimit = protocol.InvalidPacketLimitChaCha
 	default:
 		panic(fmt.Sprintf("unknown cipher suite %d", suite.ID))
 	}

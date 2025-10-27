@@ -75,45 +75,6 @@ func bothSides(ev qlogwriter.Event) []qlogwriter.Event {
 	}
 }
 
-func TestChaChaTestVector(t *testing.T) {
-	testCases := []struct {
-		name            string
-		version         protocol.Version
-		expectedPayload []byte
-		expectedPacket  []byte
-	}{
-		{
-			version:         protocol.Version1,
-			expectedPayload: splitHexString(t, "655e5cd55c41f69080575d7999c25a5bfb"),
-			expectedPacket:  splitHexString(t, "4cfe4189655e5cd55c41f69080575d7999c25a5bfb"),
-		},
-		{
-			version:         protocol.Version2,
-			expectedPayload: splitHexString(t, "0ae7b6b932bc27d786f4bc2bb20f2162ba"),
-			expectedPacket:  splitHexString(t, "5558b1c60ae7b6b932bc27d786f4bc2bb20f2162ba"),
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run(fmt.Sprintf("QUIC %s", tc.version), func(t *testing.T) {
-			secret := splitHexString(t, "9ac312a7f877468ebe69422748ad00a1 5443f18203a07d6060f688f30f21632b")
-			aead := newUpdatableAEAD(utils.NewRTTStats(), nil, nil, tc.version)
-			chacha := cipherSuites[2]
-			require.Equal(t, tls.TLS_CHACHA20_POLY1305_SHA256, chacha.ID)
-			aead.SetWriteKey(chacha, secret)
-			const pnOffset = 1
-			header := splitHexString(t, "4200bff4")
-			payloadOffset := len(header)
-			plaintext := splitHexString(t, "01")
-			payload := aead.Seal(nil, plaintext, 654360564, header)
-			require.Equal(t, tc.expectedPayload, payload)
-			packet := append(header, payload...)
-			aead.EncryptHeader(packet[pnOffset+4:pnOffset+4+16], &packet[0], packet[pnOffset:payloadOffset])
-			require.Equal(t, tc.expectedPacket, packet)
-		})
-	}
-}
-
 func TestUpdatableAEADHeaderProtection(t *testing.T) {
 	for _, v := range []protocol.Version{protocol.Version1, protocol.Version2} {
 		for _, cs := range cipherSuites {

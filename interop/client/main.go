@@ -18,7 +18,6 @@ import (
 	"github.com/quic-go/quic-go/http3"
 	"github.com/quic-go/quic-go/internal/handshake"
 	"github.com/quic-go/quic-go/internal/protocol"
-	"github.com/quic-go/quic-go/internal/qtls"
 	"github.com/quic-go/quic-go/interop/http09"
 	"github.com/quic-go/quic-go/interop/utils"
 )
@@ -85,9 +84,6 @@ func runTestcase(testcase string) error {
 	case "handshake", "transfer", "retry":
 	case "keyupdate":
 		handshake.FirstKeyUpdateInterval = 100
-	case "chacha20":
-		reset := qtls.SetCipherSuite(tls.TLS_CHACHA20_POLY1305_SHA256)
-		defer reset()
 	case "multiconnect":
 		return runMultiConnectTest(r, urls)
 	case "versionnegotiation":
